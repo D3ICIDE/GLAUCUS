@@ -7,6 +7,7 @@ import tools.GeoFenceToolWrapper;
 import utils.MapContext;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -15,8 +16,8 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 
 public class Server {
-  private final Orchestration orchestration;
-  private final Gson gson = new Gson();
+    private final Orchestration orchestration;
+    private final Gson gson = new Gson();
 
     public Server(Orchestration orchestration) {
         this.orchestration = orchestration;
@@ -25,9 +26,11 @@ public class Server {
         HttpServer server = HttpServer.create(new InetSocketAddress(port),0);
         System.out.println("Server started running on http://localhost:"+port);
 
-            server.createContext("/api/v1/events", this::handleEvents);
-            server.createContext("/api/v1/geofence", this::handleGeofenceCheck);
-            server.createContext("/api/v1/chat", this::handleChat);
+        server.createContext("/api/v1/events", this::handleEvents);
+        server.createContext("/api/v1/geofence", this::handleGeofenceCheck);
+        server.createContext("/api/v1/chat", this::handleChat);
+        // Web client, served from the same origin as the API (longest-prefix match keeps /api/* above routed first)
+        server.createContext("/", new StaticFileHandler(Path.of("src/frontend")));
             /*TODO
             server.createContext("api/v1/poi",handler)
             server.createContext("api/v1/routeOptimization",handler)
@@ -55,12 +58,12 @@ public class Server {
             String json = GeoFenceToolWrapper.getHazardsWithGeometryForMap(lat, lon, 50000);
 
 
-        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set("Content-Type", "application/json");
-        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*"); // TODO: lock down for prod
-        exchange.sendResponseHeaders(200, bytes.length);
-        exchange.getResponseBody().write(bytes);
-        exchange.close();
+            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*"); // TODO: lock down for prod
+            exchange.sendResponseHeaders(200, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
         }catch (Exception e){
             System.out.println("GeoFenceToolWrapper.getHazardsWithGeometryForMap() failed");
         }
@@ -89,11 +92,11 @@ public class Server {
             System.out.println(message);
             String answerText = "";
 
-           try{ answerText = orchestration.queryLlm(promptWithLocation, sessionId);}
-           catch (RuntimeException e){
-               System.out.println("Exception caught");
-               System.out.println(e.getMessage());
-           }
+            try{ answerText = orchestration.queryLlm(promptWithLocation, sessionId);}
+            catch (RuntimeException e){
+                System.out.println("Exception caught");
+                System.out.println(e.getMessage());
+            }
 
             JsonArray hazards = MapContext.drainHazardGeometry();
             JsonArray pois = MapContext.drainPoi();

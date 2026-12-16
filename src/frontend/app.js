@@ -883,6 +883,7 @@ async function sendMessage(){
 
         removeLoadingMessage(loadingEl);
         addBotMessage(data.text, data.tag, data.warn, currentTrace, elapsedMs);
+
         speakInUserLanguage(stripHtml(data.text));
 
         if (data.mapUpdate) {
@@ -1090,6 +1091,8 @@ async function speakInUserLanguage(englishText){
     } catch (err) {
         console.error('Translation failed, falling back to English speech:', err);
     }
+    addBotMessage(translated,"Translated Text",false);
+    console.log(translated);
 
     const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(AZURE_SPEECH_KEY, AZURE_SPEECH_REGION);
     speechConfig.speechSynthesisVoiceName = (currentLanguage === 'en')
