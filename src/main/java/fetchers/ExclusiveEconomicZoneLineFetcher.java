@@ -74,7 +74,7 @@ public class ExclusiveEconomicZoneLineFetcher {
         }
     }
 
-    public static void fetchAndUpdate() throws Exception {
+    public static void fetchAndStore() throws Exception {
         String geoJson = HttpUtils.sendGET(EEZ_Endpoint, null, null, false);
         try (Connection conn = DatabaseManager.getConnection()) {
             conn.setAutoCommit(false);
@@ -93,6 +93,6 @@ public class ExclusiveEconomicZoneLineFetcher {
     }
 
     public static void main(String[] args) throws Exception {
-        fetchAndUpdate();
+        fetchAndStore();
     }
 }

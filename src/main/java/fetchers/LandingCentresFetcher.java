@@ -117,7 +117,7 @@ public class LandingCentresFetcher {
         return features;
     }
 
-    public static void fetchAndUpdate() throws Exception {
+    public static void fetchAndStore() throws Exception {
         String geoJson = HttpUtils.sendGET(Landing_Center_Endpoint, null, null, false);
         try (Connection conn = DatabaseManager.getConnection()) {
             conn.setAutoCommit(false);
@@ -140,6 +140,6 @@ public class LandingCentresFetcher {
     }
 
     public static void main(String[] args) throws Exception {
-        fetchAndUpdate();
+        fetchAndStore();
     }
 }
